@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+>
+
+<title>Voting 17 Agustus</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#f5f5f5;
+  color:#222;
+  font-family:
+    Arial,
+    sans-serif;
+}
+
+header{
+  background:
+    linear-gradient(
+      135deg,
+      #d71920,
+      #9d1016
+    );
+
+  color:white;
+  text-align:center;
+
+  padding:
+    35px 18px 55px;
+
+  border-radius:
+    0 0 30px 30px;
+}
+
+.flag{
+  font-size:42px;
+}
+
+header h1{
+  margin:8px 0 5px;
+  font-size:27px;
+}
+
+header p{
+  margin:0;
+  font-size:14px;
+  opacity:.9;
+}
+
+main{
+  max-width:700px;
+  margin:-25px auto 30px;
+  padding:0 14px;
+}
+
+.top,
+.card,
+.result,
+.status{
+  background:white;
+  border-radius:18px;
+  box-shadow:
+    0 5px 20px #0000000c;
+}
+
+.top{
+  padding:18px;
+  margin-bottom:15px;
+}
+
+.title{
+  font-size:18px;
+  font-weight:bold;
+}
+
+.info{
+  margin-top:8px;
+  font-size:12px;
+  color:#777;
+}
+
+.card{
+  padding:18px;
+  margin-bottom:12px;
+}
+
+.name{
+  font-weight:bold;
+  font-size:16px;
+  margin-bottom:13px;
+}
+
+.choice{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.choice button{
+  border:0;
+  border-radius:13px;
+  padding:13px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.yes{
+  background:#e8f7ed;
+  color:#147536;
+}
+
+.no{
+  background:#fff0f0;
+  color:#b21b25;
+}
+
+.choice button.selected.yes{
+  background:#198754;
+  color:white;
+}
+
+.choice button.selected.no{
+  background:#d71920;
+  color:white;
+}
+
+.submit{
+  width:100%;
+  border:0;
+  background:#d71920;
+  color:white;
+  border-radius:15px;
+  padding:16px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.submit:disabled{
+  background:#aaa;
+}
+
+.status{
+  display:none;
+  padding:25px;
+  text-align:center;
+}
+
+.result{
+  margin-top:15px;
+  padding:18px;
+}
+
+.resultTitle{
+  font-weight:bold;
+  margin-bottom:15px;
+}
+
+.row{
+  padding:12px 0;
+  border-bottom:1px solid #eee;
+}
+
+.row:last-child{
+  border-bottom:0;
+}
+
+.rowName{
+  font-weight:bold;
+  font-size:14px;
+}
+
+.numbers{
+  display:flex;
+  justify-content:space-between;
+  gap:5px;
+  margin-top:6px;
+  font-size:12px;
+  color:#777;
+}
+
+.points{
+  font-weight:bold;
+  color:#d71920;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div class="flag">🇮🇩</div>
+
+<h1>VOTING 17 AGUSTUS</h1>
+
+<p>Semarak Kemerdekaan 2026</p>
+
+</header>
+
+<main>
+
+<div id="votingPage">
+
+<div class="top">
+
+<div class="title">
+🗳️ Voting Guru
+</div>
+
+<div class="info">
+Pilih YES atau NO untuk setiap nama,
+lalu tekan KIRIM VOTE.
+</div>
+
+</div>
+
+<div id="list"></div>
+
+<button
+  id="submitButton"
+  class="submit"
+  onclick="submitVote()"
+>
+KIRIM VOTE
+</button>
+
+</div>
+
+<div
+  id="successPage"
+  class="status"
+>
+
+<h2>✅ Voting Berhasil!</h2>
+
+<p>
+Terima kasih sudah memberikan suara.
+</p>
+
+<p>
+Suaramu sudah tersimpan.
+</p>
+
+</div>
+
+<div class="result">
+
+<div class="resultTitle">
+🏆 HASIL VOTING LIVE
+</div>
+
+<div id="results">
+Memuat hasil...
+</div>
+
+</div>
+
+</main>
+
+<script>
+
+/* =================================
+   APPS SCRIPT KAMU
+   ================================= */
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbwJZ7ccJCkNVSOyblKdenEXZt01rD8xYOhlUsYS_l6dKfj66sMYm_ZDQE3NCLbT431n8Q/exec";
+
+
+/* =================================
+   NAMA GURU
+   ================================= */
+
+const names = [
+
+"Fahmi Junaidhy, S.Pd",
+"Agung Rifki Subekti, S.Pd",
+"Arief Setyawan, S.Pd",
+"Arniah, S.Pd",
+"Badrus Mushthofa, S.Pd",
+"Bambang Sih Murdianto, S.Pd",
+"Daut, S.Pd.I",
+"Heri Ade Putra, S.Pd",
+"Hanifah Zahro Murdianto, S.Pd",
+"Ivan Sofiarlin, S.Pd",
+"Mirwansyah, S.Pd",
+"Muhammad Nur Firmansyah, S.Pd",
+"Muhammad Zaki Zamani, M.Pd",
+"Nuraini, S.Pd",
+"Reni Mahdalevi Ariani, S.Pd",
+"Sri Ariani, S.Pd",
+"Susi Marta Dinita, S.Pd",
+"Yani, S.Pd",
+"Yunita, S.Pd",
+"Agus Setiawan",
+"Ariana Mayawati, A.Md",
+"Ega Mustikawati",
+"M. Gaus Sumampo, A.Ma",
+"Muhammad Reza Pahlevi, A.Md",
+"Hadi",
+"Kaspiran"
+
+];
+
+
+/* =================================
+   ID BROWSER
+   ================================= */
+
+let voterId =
+localStorage.getItem(
+  "voting_id_17agustus"
+);
+
+if(!voterId){
+
+  voterId =
+    "V-" +
+    crypto.randomUUID();
+
+  localStorage.setItem(
+    "voting_id_17agustus",
+    voterId
+  );
+
+}
+
+
+/* =================================
+   STATUS VOTING
+   ================================= */
+
+const alreadyVoted =
+localStorage.getItem(
+  "already_voted_17agustus"
+);
+
+if(alreadyVoted === "YES"){
+
+  document
+    .getElementById("votingPage")
+    .style.display="none";
+
+  document
+    .getElementById("successPage")
+    .style.display="block";
+
+}
+
+
+/* =================================
+   DATA VOTE
+   ================================= */
+
+const votes = {};
+
+names.forEach(name => {
+  votes[name] = null;
+});
+
+
+/* =================================
+   TAMPILKAN FORM
+   ================================= */
+
+function render(){
+
+  const list =
+    document.getElementById("list");
+
+  list.innerHTML =
+    names.map(
+      name => `
+
+      <div class="card">
+
+        <div class="name">
+          ${name}
+        </div>
+
+        <div class="choice">
+
+          <button
+            class="yes"
+            onclick='choose(${JSON.stringify(name)},"YES",this)'
+          >
+            👍 YES
+          </button>
+
+          <button
+            class="no"
+            onclick='choose(${JSON.stringify(name)},"NO",this)'
+          >
+            👎 NO
+          </button>
+
+        </div>
+
+      </div>
+
+    `
+    ).join("");
+
+}
+
+
+/* =================================
+   PILIH YES / NO
+   ================================= */
+
+function choose(name,value,button){
+
+  votes[name] = value;
+
+  const card =
+    button.closest(".card");
+
+  card
+    .querySelector(".yes")
+    .classList
+    .remove("selected");
+
+  card
+    .querySelector(".no")
+    .classList
+    .remove("selected");
+
+  button
+    .classList
+    .add("selected");
+
+}
+
+
+/* =================================
+   SUBMIT
+   ================================= */
+
+async function submitVote(){
+
+  const submitButton =
+    document.getElementById(
+      "submitButton"
+    );
+
+  const incomplete =
+    names.some(
+      name => !votes[name]
+    );
+
+  if(incomplete){
+
+    alert(
+      "Harap pilih YES atau NO untuk semua guru."
+    );
+
+    return;
+
+  }
+
+  const yakin =
+    confirm(
+      "Yakin ingin mengirim voting?\n\n" +
+      "Setelah dikirim, voting tidak dapat diubah."
+    );
+
+  if(!yakin) return;
+
+  submitButton.disabled = true;
+
+  submitButton.textContent =
+    "Mengirim...";
+
+  const payload = {
+
+    voterId:voterId,
+
+    votes:
+      names.map(
+        name => ({
+          name:name,
+          vote:votes[name]
+        })
+      )
+
+  };
+
+  try{
+
+    const response =
+      await fetch(
+        API_URL,
+        {
+          method:"POST",
+          body:
+            JSON.stringify(payload)
+        }
+      );
+
+    const result =
+      await response.json();
+
+    if(!result.success){
+
+      throw new Error(
+        result.message
+      );
+
+    }
+
+    localStorage.setItem(
+      "already_voted_17agustus",
+      "YES"
+    );
+
+    document
+      .getElementById("votingPage")
+      .style.display="none";
+
+    document
+      .getElementById("successPage")
+      .style.display="block";
+
+    loadResults();
+
+  }catch(error){
+
+    alert(
+      "Gagal mengirim vote:\n" +
+      error.message
+    );
+
+    submitButton.disabled = false;
+
+    submitButton.textContent =
+      "KIRIM VOTE";
+
+  }
+
+}
+
+
+/* =================================
+   HASIL LIVE
+   ================================= */
+
+async function loadResults(){
+
+  try{
+
+    const response =
+      await fetch(API_URL);
+
+    const data =
+      await response.json();
+
+    const sorted =
+      Object.entries(data)
+      .sort(
+        (a,b) =>
+          b[1].points -
+          a[1].points
+      );
+
+    document
+      .getElementById("results")
+      .innerHTML =
+
+      sorted.map(
+        ([name,data],index) => `
+
+        <div class="row">
+
+          <div class="rowName">
+            ${index + 1}.
+            ${name}
+          </div>
+
+          <div class="numbers">
+
+            <span>
+              👍 YES: ${data.yes}
+            </span>
+
+            <span>
+              👎 NO: ${data.no}
+            </span>
+
+            <span class="points">
+              Poin:
+              ${data.points > 0 ? "+" : ""}
+              ${data.points}
+            </span>
+
+          </div>
+
+        </div>
+
+      `
+      ).join("");
+
+  }catch(error){
+
+    document
+      .getElementById("results")
+      .innerHTML =
+      "Gagal memuat hasil.";
+
+  }
+
+}
+
+
+/* =================================
+   START
+   ================================= */
+
+render();
+
+loadResults();
+
+
+/* UPDATE SETIAP 5 DETIK */
+
+setInterval(
+  loadResults,
+  5000
+);
+
+</script>
+
+</body>
+
+</html>
